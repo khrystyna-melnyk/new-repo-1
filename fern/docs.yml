@@ -1,6 +1,6 @@
 instances:
-- url: test-team.docs.dev.buildwithfern.com
-title: test-team | Documentation
+- url: universal-satellite-795800.docs.dev.buildwithfern.com
+title: universal-satellite-795800 | Documentation
 layout:
   searchbar-placement: header
   page-width: full
