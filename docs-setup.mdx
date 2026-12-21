@@ -1,0 +1,37 @@
+---
+title: "Maintaining the Fern docs site"
+---
+
+This guide explains how to edit the OpenAPI and AsyncAPI specs behind the Plant Store docs, and what is and is not documented about previewing and publishing the site.
+
+## Repository layout
+
+The repository holds a Fern docs setup for a demo Plant Store API. It has no application source code. The two specs are the content you maintain.
+
+- `fern/openapi.yaml` defines the REST API as OpenAPI 3.1. It has 8 operations tagged `plant` and `user`, and it also declares a `store` tag.
+- `fern/asyncapi.yaml` defines the WebSocket companion API as AsyncAPI 3.0.
+
+The Fern docs configuration files were not part of the material this page was written from, so their names and contents are not described here.
+
+## Editing the OpenAPI spec
+
+Make REST API changes in `fern/openapi.yaml`. The spec covers adding and searching plants, and user login, logout and retrieval.
+
+When you add or change an operation, keep these points in mind:
+
+- Give each operation a tag. The existing operations use `plant` or `user`.
+- The description says to use `api_key` for store endpoints and an OAuth2 flow for plant operations. Keep new operations consistent with that.
+
+## Editing the AsyncAPI spec
+
+Make WebSocket changes in `fern/asyncapi.yaml`. The spec streams plant lifecycle events: `plant.created`, `plant.updated` and `plant.status.changed`. Clients can filter by event type or plant ID.
+
+The channel is `/ws/plants`, and clients send a Bearer token in the `Authorization` header. If you change the channel or the authentication, update this spec to match.
+
+## Previewing the site
+
+The source material does not show the Fern CLI commands or configuration used to preview this site locally, so this page does not give them. After you edit a spec, check that the file is still valid YAML and that the tags, events and channel described above are still present.
+
+## Publishing
+
+The source material does not describe how this site is published, including the target domain or any automated workflow. Confirm the publishing process with the repository maintainers before you rely on it.

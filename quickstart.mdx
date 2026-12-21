@@ -1,0 +1,96 @@
+---
+title: "Quickstart"
+---
+
+This quickstart walks you through a first authenticated call to the Plant Store REST API and then points you to the plant event stream over WebSocket.
+
+## Prerequisites
+
+You need the two API descriptions that define the product:
+
+- The REST API is described in `fern/openapi.yaml` (OpenAPI 3.1). It has 8 operations, tagged `plant` and `user`.
+- The event stream is described in `fern/asyncapi.yaml` (AsyncAPI 3.0).
+
+The repository has no source code to build or run. You work against the API described by these specs.
+
+The REST demo server is `https://api.plantstore.dev/v3`. The WebSocket server is `wss://ws.plantstore.dev`.
+
+## Get credentials
+
+The two APIs use different authentication.
+
+- **REST API:** The OpenAPI description says to use `api_key` for store endpoints and an OAuth2 flow for plant operations.
+- **WebSocket channel:** The channel takes a Bearer token in the `Authorization` header.
+
+The description says an OAuth2 flow is available for plant operations. The OpenAPI spec has no `securitySchemes` section and mentions `api_key` and OAuth2 only in its description text. It does not define OAuth2 URLs, scopes or the header used to send a credential, and none of its operations declare a security requirement.
+
+When you send a token, put a placeholder like this in your own tooling:
+
+```text
+Authorization: Bearer YOUR_API_TOKEN
+```
+
+## Search for plants
+
+The REST API covers searching plants, and its plant operations are tagged `plant`.
+
+Search by status with `GET /plant/search/status`. The optional `status` query parameter accepts `available`, `pending` or `sold`.
+
+```bash
+curl -G "https://api.plantstore.dev/v3/plant/search/status" \
+  --data-urlencode "status=available"
+```
+
+The response is an array of plants:
+
+```json
+[
+  { "id": 101, "name": "Fern", "status": "available", "tags": ["green", "leafy"] },
+  { "id": 102, "name": "Palm", "status": "available", "tags": ["tropical"] }
+]
+```
+
+You can also search with `GET /plant/search/tags`. Add your credential as your OAuth2 setup requires. The spec does not define how.
+
+## Add a plant
+
+The REST API also lets you add a plant, under the `plant` tag.
+
+Add a plant with `POST /plant`. The request body has `name`, `category`, `tags` (array of strings) and `status` (`available`, `pending` or `sold`). The spec marks no field as required.
+
+```bash
+curl -X POST "https://api.plantstore.dev/v3/plant" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Fern", "category": "Indoor", "tags": ["green", "leafy"], "status": "available" }'
+```
+
+A successful call returns `200` with the plant and its new `id`:
+
+```json
+{ "id": 101, "name": "Fern", "status": "available", "tags": ["green", "leafy"] }
+```
+
+The spec lists `405` for invalid input.
+
+## Listen for plant events
+
+The AsyncAPI description defines a WebSocket channel at `/ws/plants` that streams plant lifecycle events.
+
+The events are:
+
+- `plant.created`
+- `plant.updated`
+- `plant.status.changed`
+
+To receive events:
+
+1. Open a WebSocket connection to `wss://ws.plantstore.dev/ws/plants` and send your Bearer token in the `Authorization` header.
+2. Optionally send a subscribe request to filter by event type or plant ID. For example, `{ "action": "subscribe", "eventTypes": ["plant.created"] }`.
+3. Watch the stream for events.
+
+The spec does not say which REST operation triggers which event. See [Stream plant events over WebSocket](/guides/websocket-streaming) for the full request and event shapes.
+
+## Next steps
+
+- Read the operations tagged `user` in `fern/openapi.yaml`. They cover user login, logout and retrieval.
+- Read the message and channel definitions in `fern/asyncapi.yaml` for the full event payloads and filter options.

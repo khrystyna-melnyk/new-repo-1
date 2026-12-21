@@ -1,0 +1,66 @@
+---
+title: "Log users in and out"
+---
+
+This guide outlines a login, user lookup and logout flow for a client of the Plant Store API, based on the operations tagged user in the OpenAPI spec.
+
+The REST demo server is `https://api.plantstore.dev/v3`. All paths below are relative to it.
+
+## Log in
+
+The API defines user operations for login, logout and retrieval. They are grouped under the `user` tag in the spec.
+
+To log a user in, call `GET /user/auth/login` with the optional `username` and `password` query parameters, both strings.
+
+```bash
+curl -G "https://api.plantstore.dev/v3/user/auth/login" \
+  --data-urlencode "username=john_doe" \
+  --data-urlencode "password=YOUR_PASSWORD"
+```
+
+Because the spec defines these as query parameters, the password is part of the URL. Avoid logging full request URLs.
+
+A successful call returns `200` with a JSON body:
+
+```json
+{ "token": "abc123token", "expiresIn": 3600 }
+```
+
+- `token`: the authentication token.
+- `expiresIn`: the token expiration time in seconds.
+
+The response also carries a `Set-Cookie` header, described as the session token for user authentication.
+
+## Use the returned credentials
+
+The spec describes two authentication mechanisms: an `api_key` for store endpoints and an OAuth2 flow for plant operations. The spec has no `securitySchemes` section, so it does not define either mechanism.
+
+The login operation returns a `token` and `expiresIn`, plus a `Set-Cookie` session header. The spec does not say how to send the token on later requests. Store it only as long as `expiresIn` allows.
+
+## Fetch the user
+
+Call `GET /user/{username}`, also under the `user` tag, to look up a user after login. `username` is a required path parameter.
+
+```bash
+curl "https://api.plantstore.dev/v3/user/john_doe"
+```
+
+A successful call returns `200` with the user:
+
+```json
+{ "id": 1, "username": "john_doe", "email": "john@example.com" }
+```
+
+## Log out
+
+Call `GET /user/auth/logout` to end the session. It takes no parameters, and the spec defines a default response described as "Successful logout" with no body.
+
+```bash
+curl "https://api.plantstore.dev/v3/user/auth/logout"
+```
+
+The spec does not say what logout invalidates. After it succeeds, discard any credentials your client stored at login.
+
+## Troubleshooting
+
+The spec does not list error responses for the user operations. If a call fails, compare your request with the operation's definition in `fern/openapi.yaml`.

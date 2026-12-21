@@ -1,0 +1,41 @@
+---
+title: "Users, login and logout"
+---
+
+This page explains how user accounts, login and logout fit into the Plant Store API and how they relate to the API's credentials.
+
+## The User object
+
+The Plant Store REST API is defined in OpenAPI 3.1 and has 8 operations, tagged `plant` and `user`. The `user` tag groups the operations that deal with user accounts.
+
+The excerpts available for this page do not show the User schema, so its field names and types are. Check the `components` section of the spec for the definition.
+
+## Logging in
+
+The API has a login operation under the `user` tag.
+
+The request parameters, the response body and what the login call returns to the client are. Read the login operation in the spec before you build a client around it.
+
+## Logging out
+
+The API has a logout operation under the `user` tag.
+
+What logout invalidates on the server is.
+
+## Retrieving a user
+
+The API has an operation that retrieves a user, also under the `user` tag.
+
+The lookup key and the response shape are.
+
+## Session versus credential lifetime
+
+The API description says to use an `api_key` for store endpoints and an OAuth2 flow for plant operations.
+
+The full security schemes were not visible in the material for this page. This page therefore cannot say:
+
+- whether login creates a session or issues a token;
+- how long a session or credential lasts;
+- whether logout revokes the credential you used.
+
+All three are. Check the `securitySchemes` and the login and logout operations in the spec for the definitive behavior.

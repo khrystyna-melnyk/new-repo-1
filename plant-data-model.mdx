@@ -1,0 +1,43 @@
+---
+title: "Plants, categories, tags and statuses"
+---
+
+This page explains how a plant is modelled in the Plant Store API and how its category, tags and status relate to each other.
+
+The excerpts available for this page do not include the schema definitions. Details that the sources do not confirm are marked ``. Check the schemas in the specs before relying on them.
+
+## The Plant object
+
+A plant is the main resource of the REST API. The OpenAPI description tags its operations with `plant`, and they cover adding plants and searching for plants.
+
+The same plant concept appears in the WebSocket API. The AsyncAPI description streams plant lifecycle events, and clients can filter them by plant ID. This means a plant has an identifier that events refer to.
+
+The full list of Plant fields, and which are required, is not visible in the material for this page ``. Read the Plant schema in for the exact shape.
+
+## Category
+
+A plant category is one of the key concepts of the model. How the category is represented on a plant, whether as a nested object or a reference, is not visible in the available excerpts ``.
+
+## Tags
+
+Tags are a second way to classify a plant. Do not confuse them with OpenAPI operation tags. The `plant` and `user` tags in the OpenAPI description group API operations, and they are unrelated to the tags on a plant.
+
+The format of plant tags, and whether they can be used to search, is not confirmed by the available material ``.
+
+## Plant status and its values
+
+Each plant has a status. The status can change over time, and the WebSocket API has a dedicated event for that change.
+
+The allowed status values are not visible in the available excerpts ``. Check the status enum in for the list.
+
+## How status changes surface in events
+
+The WebSocket companion API streams three plant lifecycle events: `plant.created`, `plant.updated` and `plant.status.changed`.
+
+- `plant.created` is emitted when a plant is created.
+- `plant.updated` is emitted when a plant is updated.
+- `plant.status.changed` is emitted when a plant's status changes. Use this event to follow status transitions.
+
+Clients can filter the stream by event type or by plant ID. To follow status changes for one plant, filter on `plant.status.changed` and that plant's ID.
+
+Whether a status change also produces a `plant.updated` event is not stated in the available material ``.

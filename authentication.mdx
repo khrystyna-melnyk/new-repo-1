@@ -1,0 +1,59 @@
+---
+title: "Authentication"
+---
+
+How to authenticate REST requests with an API key or OAuth2, and the WebSocket channel with a Bearer token.
+
+## Authentication methods overview
+
+The Plant Store API uses two sets of credentials, one for each interface:
+
+- REST API: an API key or an OAuth2 flow, depending on the endpoint.
+- WebSocket channel: a Bearer token sent in the `Authorization` header.
+
+The OpenAPI description tells you to use `api_key` for store endpoints and an OAuth2 flow for plant operations.
+
+The OpenAPI spec has no `components.securitySchemes` section, and none of its operations declare a security requirement. It mentions `api_key` and OAuth2 only in its description text. Details such as header names, token URLs and scopes are therefore not defined, and this page marks them as not defined in the spec.
+
+## API key
+
+Use the API key, named `api_key` in the OpenAPI description, for store endpoints.
+
+- Where the key is sent (header or query parameter) and its parameter name: not defined in the spec.
+- How to obtain a key: not defined in the spec.
+
+## OAuth2 flow
+
+Use the OAuth2 flow for plant operations, such as adding and searching plants.
+
+OAuth2 is a standard in which you exchange credentials for an access token and send that token with each request.
+
+- Flow type, authorization URL and token URL: not defined in the spec.
+- Available scopes: not defined in the spec.
+
+## Bearer token for WebSocket
+
+The plant events channel at `/ws/plants` on `ws.plantstore.dev` takes an `Authorization` parameter, which the AsyncAPI spec describes as a Bearer token. It is located in the message header.
+
+```text
+Authorization: Bearer YOUR_API_TOKEN
+```
+
+Send this header when you open the connection. The spec does not say how to obtain the token.
+
+## Which method applies to which endpoint
+
+| Interface | Endpoints | Method |
+| --- | --- | --- |
+| REST | Store endpoints | API key (`api_key`) |
+| REST | Plant operations | OAuth2 flow |
+| REST | User operations (login, logout, retrieval) | Not defined in the spec |
+| WebSocket | `/ws/plants` | Bearer token in the `Authorization` header |
+
+The REST rows for store and plant endpoints come from the OpenAPI description. The WebSocket row comes from the AsyncAPI description.
+
+The REST API defines 8 operations, tagged `plant` and `user`. A `store` tag is also declared. The spec does not define a security requirement for any individual operation.
+
+## Authentication errors
+
+The source material available for this page does not show the responses returned for missing or invalid credentials. The spec does not define the status codes, error body format or WebSocket close behavior for these cases. Check the `responses` of each operation in `fern/openapi.yaml` for REST errors.

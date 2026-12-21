@@ -1,0 +1,57 @@
+---
+title: "Plant Store API overview"
+---
+
+This page summarizes the Plant Store REST and WebSocket APIs so you can choose which one fits your integration.
+
+## What the Plant Store API is
+
+The Plant Store API is a sample API for a plant store. This repository holds the Fern documentation setup for it, together with the two API specs that define it.
+
+The API comes in two parts:
+
+- A REST API, defined as OpenAPI 3.1 in `fern/openapi.yaml`.
+- A WebSocket API, defined as AsyncAPI 3.0 in `fern/asyncapi.yaml`.
+
+Use REST to request or change data on demand. Use the WebSocket API to receive plant events as they happen.
+
+## REST API at a glance
+
+The OpenAPI specification describes 8 operations. They are grouped under the tags `plant` and `user`, and a `store` tag is also declared.
+
+The operations cover:
+
+- Adding plants and searching for plants.
+- User login, logout and retrieval.
+
+The OpenAPI description says to use an `api_key` for store endpoints and an OAuth2 flow for plant operations. The spec has no `securitySchemes` section and mentions `api_key` and OAuth2 only in that description text. It does not define header names, token URLs or scopes.
+
+## WebSocket events at a glance
+
+The AsyncAPI 3.0 specification describes a WebSocket companion to the REST API. It streams plant lifecycle events.
+
+The event types are:
+
+- `plant.created`
+- `plant.updated`
+- `plant.status.changed`
+
+
+
+Clients can filter the stream by event type or by plant ID. The channel is `/ws/plants`, and it takes a Bearer token in the `Authorization` header.
+
+## Base URLs and demo servers
+
+Each spec has a `servers` entry.
+
+| API | Server | Value |
+| --- | --- | --- |
+| REST | Demo server | `https://api.plantstore.dev/v3` |
+| WebSocket | `plantStoreWebsocket` (protocol `wss`) | `ws.plantstore.dev` |
+
+The WebSocket channel path is `/ws/plants`, so the full connection URL is `wss://ws.plantstore.dev/ws/plants`.
+
+## Where to go next
+
+- Read `fern/openapi.yaml` for the full list of REST operations and schemas.
+- Read `fern/asyncapi.yaml` for the WebSocket channel, event payloads and the subscribe request used to filter events.

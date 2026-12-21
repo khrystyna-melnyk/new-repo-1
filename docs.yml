@@ -1,0 +1,107 @@
+instances:
+- url: test-team.docs.dev.buildwithfern.com
+title: test-team | Documentation
+layout:
+  searchbar-placement: header
+  page-width: full
+  tabs-placement: header
+navigation:
+- tab: docs
+  layout:
+  - page: Welcome
+    path: docs/pages/welcome.mdx
+  - section: Getting started
+    slug: getting-started
+    contents:
+    - page: Plant Store API overview
+      path: ./pages/getting-started/overview.mdx
+      slug: overview
+    - page: Quickstart
+      path: ./pages/getting-started/quickstart.mdx
+      slug: quickstart
+    - page: Authentication
+      path: ./pages/getting-started/authentication.mdx
+      slug: authentication
+  - section: Concepts
+    slug: concepts
+    contents:
+    - page: Plants, categories, tags and statuses
+      path: ./pages/concepts/plant-data-model.mdx
+      slug: plant-data-model
+    - page: Users, login and logout
+      path: ./pages/concepts/users-and-sessions.mdx
+      slug: users-and-sessions
+    - page: Plant event model
+      path: ./pages/concepts/event-model.mdx
+      slug: event-model
+  - section: Guides
+    slug: guides
+    contents:
+    - page: Add and search plants
+      path: ./pages/guides/managing-plants.mdx
+      slug: managing-plants
+    - page: Log users in and out
+      path: ./pages/guides/user-login-flow.mdx
+      slug: user-login-flow
+    - page: Stream plant events over WebSocket
+      path: ./pages/guides/websocket-streaming.mdx
+      slug: websocket-streaming
+    - page: Handling errors
+      path: ./pages/guides/errors.mdx
+      slug: errors
+  - section: Working on the docs
+    slug: contributing
+    contents:
+    - page: Maintaining the Fern docs site
+      path: ./pages/contributing/docs-setup.mdx
+      slug: docs-setup
+- tab: api
+  layout:
+  - api: Plant Store AsyncAPI
+    slug: plant-store-async-api
+    api-name: plant-store-asyncapi
+  - api: Swagger Plant Store - OpenAPI 3.1
+    slug: swagger-plant-store-open-api-3-1
+    api-name: swagger-plant-store-openapi-3-1
+- tab: changelog
+  layout:
+  - changelog: docs/changelog
+    title: Changelog
+    slug: changelog
+colors:
+  accent-primary:
+    light: '#008700'
+    dark: '#4ADE80'
+  background:
+    light: '#FFFFFF'
+    dark: '#111113'
+  border:
+    light: '#E5E7EB'
+    dark: '#222325'
+theme:
+  page-actions: toolbar
+  footer-nav: minimal
+logo:
+  dark: docs/assets/logo-dark.svg
+  light: docs/assets/logo.svg
+  height: 20
+favicon: docs/assets/favicon.svg
+css:
+- styles.css
+- docs/assets/onboarding-theme.css
+typography:
+  headingsFont:
+    name: Inter
+  bodyFont:
+    name: Inter
+ai-search: {}
+tabs:
+  docs:
+    display-name: Guides
+    skip-slug: true
+  api:
+    display-name: API Reference
+    skip-slug: true
+  changelog:
+    display-name: Changelog
+    skip-slug: true

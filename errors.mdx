@@ -1,0 +1,50 @@
+---
+title: "Handling errors"
+---
+
+How to read error responses from the Plant Store REST API and decide how to recover.
+
+This page covers the REST API described in. That spec is OpenAPI 3.1 with 8 operations, tagged `plant` and `user`. The excerpt available when this page was written did not include the response definitions. Details that depend on them are marked ``. Check each operation's responses in the API reference before you rely on them.
+
+## Error response format
+
+The error body schema is defined in. The field names and structure of the error body are ``. Whether error responses are JSON, XML or empty is also ``.
+
+Until you have confirmed the body shape, rely on the HTTP status code. Treat any message in the body as extra detail for logging.
+
+## Common status codes
+
+The status codes each operation can return are listed under that operation's responses in. The exact set for the 8 operations (adding and searching plants, and user login, logout and retrieval) is ``.
+
+Group responses by the first digit of the status code:
+
+- `2xx`: the request succeeded.
+- `4xx`: the request has a problem you need to fix, such as bad input or missing credentials.
+- `5xx`: the server failed to handle a valid request.
+
+## Validation errors
+
+Request parameters and bodies are described by schemas in. A request that does not match its schema is a validation error. Which status code the API returns for this, and whether the body names the failing field, is ``.
+
+To recover, compare your request with the operation's schema in the API reference. Correct the input and send the request again. Do not resend an unchanged request.
+
+## Authentication and authorization failures
+
+The OpenAPI description says to use an `api_key` for store endpoints and an OAuth2 flow for plant operations, as described in. The full security scheme definitions, including token URLs and scopes, were not visible in the available excerpt, so they are ``.
+
+If a request is rejected for credentials, check these points first:
+
+- You sent the credential type that the operation requires.
+- The credential is present and has not been altered.
+- The credential is allowed to call that operation. The scopes needed are ``.
+
+The status codes for a missing credential and for insufficient permission are ``.
+
+## Retry guidance
+
+The spec excerpt does not define retry behavior, rate limits or a `Retry-After` header, so these are `` for.
+
+Use the status code classes above as a starting point:
+
+- Do not retry `4xx` responses without changing the request or the credentials, because the same request will fail again.
+- A `5xx` response may be worth retrying. Whether each operation is safe to repeat is ``. This matters most for operations that add a plant.

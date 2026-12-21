@@ -1,0 +1,72 @@
+---
+title: "Add and search plants"
+---
+
+This guide covers adding a plant to the Plant Store API and finding plants by status or by tags.
+
+The Plant Store API is described in an OpenAPI 3.1 file with 8 operations, tagged `plant` and `user`. Adding and searching plants are `plant` operations.
+
+The REST demo server is `https://api.plantstore.dev/v3`. All paths below are relative to it.
+
+## Add a plant
+
+Adding a plant is one of the `plant` operations in the spec.
+
+Call `POST /plant` with a JSON body:
+
+```bash
+curl -X POST "https://api.plantstore.dev/v3/plant" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Fern", "category": "Indoor", "tags": ["green", "leafy"], "status": "available" }'
+```
+
+- `name`, `category`: strings.
+- `tags`: array of strings.
+- `status`: `available`, `pending` or `sold`.
+- The spec marks no body field as required.
+
+A successful call returns `200` with the stored plant:
+
+```json
+{ "id": 101, "name": "Fern", "status": "available", "tags": ["green", "leafy"] }
+```
+
+The spec lists `405` (invalid input) as the error response.
+
+The OpenAPI description says an OAuth2 flow is available for plant operations. The spec does not define that flow or the header used to send the token, so the example above omits it.
+
+## Search by status
+
+Call `GET /plant/search/status` with the optional `status` query parameter. Allowed values are `available`, `pending` and `sold`.
+
+```bash
+curl -G "https://api.plantstore.dev/v3/plant/search/status" \
+  --data-urlencode "status=available"
+```
+
+## Search by tags
+
+Plants also carry tags, and you can search on them. Call `GET /plant/search/tags` with the `tags` query parameter, an array of strings. The spec describes it as comma-separated.
+
+```bash
+curl -G "https://api.plantstore.dev/v3/plant/search/tags" \
+  --data-urlencode "tags=green,leafy"
+```
+
+## Handling responses
+
+Both search operations return `200` with an array of plants. Each plant has this shape:
+
+```json
+{ "id": 101, "name": "Fern", "status": "available", "tags": ["green", "leafy"] }
+```
+
+- `id` is an integer, and `name` and `status` are strings.
+- `tags` is an array of strings.
+- The returned plant has no `category` field, although you can send one when you add a plant.
+- The search operations document no error responses.
+
+## Common mistakes
+
+- Using the wrong credential. The OpenAPI description says to use `api_key` for store endpoints and an OAuth2 flow for plant operations. The spec does not define either scheme.
+- Sending a status value the API does not accept. The request accepts `available`, `pending` and `sold`.

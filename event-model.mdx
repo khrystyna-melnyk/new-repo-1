@@ -1,0 +1,95 @@
+---
+title: "Plant event model"
+---
+
+This page describes the plant lifecycle events that the Plant Store WebSocket API streams, and how they relate to changes made through the REST API.
+
+The Plant Store AsyncAPI document defines a WebSocket companion to the REST API. It streams plant lifecycle events and lets clients filter them by event type or plant ID.
+
+## Event envelope
+
+Every message the server pushes is a plant event. Events are delivered on the WebSocket channel `/ws/plants`.
+
+The channel takes a Bearer token in the `Authorization` header.
+
+The event types are `plant.created`, `plant.updated` and `plant.status.changed`.
+
+`plant.created` and `plant.updated` use the same envelope. All three fields are required.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `type` | string | `plant.created` or `plant.updated`. |
+| `occurredAt` | string (date-time) | When the event occurred. |
+| `data` | object | The plant: `id` (integer), `name`, `status` and `tags` (array of strings). |
+
+`plant.status.changed` uses a different shape, described below.
+
+To limit which events you receive, send a subscribe request. It has an `action` field (`subscribe` or `unsubscribe`), an optional `eventTypes` array and an optional `plantId` integer. See [Stream plant events over WebSocket](/guides/websocket-streaming) for details.
+
+## plant.created
+
+`plant.created` is the lifecycle event for a new plant.
+
+The envelope's `data` field holds the new plant.
+
+```json
+{
+  "type": "plant.created",
+  "occurredAt": "2026-02-09T14:12:00Z",
+  "data": {
+    "id": 101,
+    "name": "Fern",
+    "status": "available",
+    "tags": ["green", "leafy"]
+  }
+}
+```
+
+## plant.updated
+
+`plant.updated` is the lifecycle event for a change to an existing plant.
+
+The envelope's `data` field holds the plant. In the spec's example, the plant's `status` is `sold`.
+
+```json
+{
+  "type": "plant.updated",
+  "occurredAt": "2026-02-09T14:20:00Z",
+  "data": {
+    "id": 101,
+    "name": "Fern",
+    "status": "sold",
+    "tags": ["green", "leafy"]
+  }
+}
+```
+
+## plant.status.changed
+
+`plant.status.changed` is the lifecycle event for a change in a plant's status. It is separate from `plant.updated`, so you can subscribe to status changes on their own.
+
+This event has no `data` object. Its fields sit at the top level, and all are required.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `type` | string | `plant.status.changed`. |
+| `occurredAt` | string (date-time) | When the event occurred. |
+| `plantId` | integer | The plant whose status changed. |
+| `previousStatus` | string | `available`, `pending` or `sold`. |
+| `newStatus` | string | `available`, `pending` or `sold`. |
+
+```json
+{
+  "type": "plant.status.changed",
+  "occurredAt": "2026-02-09T14:21:00Z",
+  "plantId": 101,
+  "previousStatus": "available",
+  "newStatus": "sold"
+}
+```
+
+## Relation to REST operations
+
+The WebSocket channel is a companion to the REST API. The REST API handles requests, and the channel streams plant lifecycle events.
+
+The AsyncAPI document as seen here does not say which REST operation triggers which event. For example, whether adding a plant through REST produces `plant.created` is not stated. Check the REST operations in the OpenAPI description before relying on a specific mapping.

@@ -1,0 +1,142 @@
+---
+title: "Stream plant events over WebSocket"
+---
+
+This guide shows how to connect to the /ws/plants WebSocket channel, subscribe to plant events, filter them, and handle what you receive.
+
+The WebSocket API is defined in an AsyncAPI 3.0 spec. It streams plant lifecycle events and lets you filter by event type or plant ID.
+
+The spec is `fern/asyncapi.yaml`. It defines the WebSocket server (`wss://ws.plantstore.dev`), the channel, the Subscribe request and the three event messages. It does not say how to obtain a Bearer token, and it does not describe reconnection.
+
+## Connect with a Bearer token
+
+The channel is `/ws/plants`. It takes a Bearer token in the `Authorization` header.
+
+Send the header when you open the connection:
+
+```text
+Authorization: Bearer YOUR_API_TOKEN
+```
+
+Here is a connection sketch in Node.js using the `ws` package. The host `ws.plantstore.dev` comes from the `servers` entry in the spec.
+
+```javascript
+import WebSocket from "ws";
+
+const ws = new WebSocket("wss://ws.plantstore.dev/ws/plants", {
+  headers: { Authorization: "Bearer YOUR_API_TOKEN" },
+});
+
+ws.on("open", () => console.log("connected"));
+```
+
+## Send a subscribe request
+
+After you connect, you send a Subscribe request to say which events you want. The spec defines this request as the way to filter events by event type or plant ID.
+
+The Subscribe request is a JSON object with these fields. It accepts no other fields.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `action` | string | Yes | `subscribe` or `unsubscribe`. |
+| `eventTypes` | array of strings | No | Event types to receive: `plant.created`, `plant.updated` or `plant.status.changed`. If you omit it, all events are delivered. |
+| `plantId` | integer | No | Only deliver events for this plant ID. |
+
+```javascript
+ws.on("open", () => {
+  ws.send(
+    JSON.stringify({
+      action: "subscribe",
+      eventTypes: ["plant.created", "plant.updated"],
+    })
+  );
+});
+```
+
+The spec does not describe what the server sends back after a Subscribe request, or what `unsubscribe` removes.
+
+## Filter by event type
+
+The channel streams three event types: `plant.created`, `plant.updated` and `plant.status.changed`. You can filter a subscription by event type, so you receive only the types you ask for. Set `eventTypes` to the types you want. If you omit it, you receive all events.
+
+## Filter by plant ID
+
+You can also filter a subscription by plant ID, so you receive events only for that plant. Set `plantId` to a single integer plant ID.
+
+```json
+{ "action": "subscribe", "plantId": 101 }
+```
+
+The Subscribe request schema lets you set `eventTypes` and `plantId` in the same request. The spec does not say how the two filters combine, so test the behavior before you depend on it.
+
+## Receive and handle events
+
+Each message you receive is a plant event with a `type` field. Its value is one of the following.
+
+- `plant.created`: a plant was added.
+- `plant.updated`: a plant was changed.
+- `plant.status.changed`: a plant's status changed.
+
+The descriptions above are inferred from the event names.
+
+`plant.created` and `plant.updated` share one envelope. All three fields are required.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `type` | string | `plant.created` or `plant.updated`. |
+| `occurredAt` | string (date-time) | When the event occurred. |
+| `data` | object | The plant: `id` (integer), `name`, `status` and `tags` (array of strings). |
+
+```json
+{
+  "type": "plant.created",
+  "occurredAt": "2026-02-09T14:12:00Z",
+  "data": {
+    "id": 101,
+    "name": "Fern",
+    "status": "available",
+    "tags": ["green", "leafy"]
+  }
+}
+```
+
+`plant.status.changed` has no `data` object. Its fields sit at the top level, and all are required.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `type` | string | `plant.status.changed`. |
+| `occurredAt` | string (date-time) | When the event occurred. |
+| `plantId` | integer | The plant whose status changed. |
+| `previousStatus` | string | `available`, `pending` or `sold`. |
+| `newStatus` | string | `available`, `pending` or `sold`. |
+
+```json
+{
+  "type": "plant.status.changed",
+  "occurredAt": "2026-02-09T14:21:00Z",
+  "plantId": 101,
+  "previousStatus": "available",
+  "newStatus": "sold"
+}
+```
+
+Parse each message as JSON and branch on `type`, as in this sketch.
+
+```javascript
+ws.on("message", (data) => {
+  const event = JSON.parse(data.toString());
+  switch (event.type) {
+    case "plant.created":
+    case "plant.updated":
+    case "plant.status.changed":
+      // handle the event
+      break;
+  }
+});
+```
+
+## Reconnection
+
+The spec does not describe reconnection behavior, such as whether the server resumes a subscription or replays missed events.
+
+If the connection drops, open a new connection with your Bearer token and send the Subscribe request again.
